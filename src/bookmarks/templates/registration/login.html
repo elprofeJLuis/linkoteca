@@ -1,0 +1,40 @@
+{% extends "shared/layout.html" %}
+{% load shared static %}
+{% block head %}
+  {% with page_title="Iniciar sesión - Linkoteca" %}{{ block.super }}{% endwith %}
+{% endblock %}
+{% block content %}
+  <main class="auth-page" aria-labelledby="main-heading">
+    <div class="auth-brand">
+      <img class="auth-logo" src="{% static 'linkoteca-logo.png' %}" alt="Logotipo de Linkoteca">
+      <span class="auth-name">Linkoteca</span>
+      <span class="app-slogan">ElprofeJLuis@gmail.com | MasterPC.net</span>
+    </div>
+    <div class="section-header">
+      <h1 id="main-heading">Iniciar sesión</h1>
+    </div>
+    {% if not disable_login %}
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        {% if form.errors %}
+          <p class="form-input-hint is-error">Tu nombre de usuario y contraseña no coincidieron. Por favor, inténtalo de nuevo.</p>
+        {% endif %}
+        <div class="form-group">
+          {% formlabel form.username 'Nombre de usuario' %}
+          {% formfield form.username class='form-input' %}
+        </div>
+        <div class="form-group">
+          {% formlabel form.password 'Contraseña' %}
+          {% formfield form.password class='form-input' %}
+        </div>
+        <input type="submit" value="Iniciar sesión" class="btn btn-primary width-100 mt-4" />
+        <input type="hidden" name="next" value="{{ next }}" />
+      </form>
+    {% endif %}
+    {% if enable_oidc %}
+      <a class="btn width-100 mt-4"
+         href="{% url 'oidc_authentication_init' %}"
+         data-turbo="false">Iniciar sesión con OIDC</a>
+    {% endif %}
+  </main>
+{% endblock %}

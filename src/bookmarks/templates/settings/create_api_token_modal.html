@@ -1,0 +1,32 @@
+<turbo-frame id="api-modal">
+<form method="post"
+      action="{% url 'linkding:settings.integrations.create_api_token' %}"
+      data-turbo-frame="api-section">
+  {% csrf_token %}
+  <ld-modal class="modal active"
+            data-close-url="{% url 'linkding:settings.integrations' %}"
+            data-turbo-frame="api-modal">
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-container" role="dialog" aria-modal="true">
+      {% include "shared/modal_header.html" with title="Crear token de API" %}
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="token-name">Nombre del token</label>
+          <input type="text"
+                 class="form-input"
+                 id="token-name"
+                 name="name"
+                 placeholder="p. ej., Extensión del navegador, Aplicación móvil"
+                 value="Token de API"
+                 maxlength="128">
+          <p class="form-input-hint">Un nombre descriptivo para identificar el propósito del token</p>
+        </div>
+      </div>
+      <div class="modal-footer d-flex justify-between">
+        <button type="button" class="btn btn-wide" data-close-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Crear token</button>
+      </div>
+    </div>
+  </ld-modal>
+</form>
+</turbo-frame>

@@ -1,0 +1,16 @@
+<div class="empty mt-4">
+  {% if not bookmark_list.query_is_valid %}
+    <p class="empty-title h5">Consulta de búsqueda no válida</p>
+    <p class="empty-subtitle">
+      La consulta de búsqueda que ingresaste no es válida. Las causas comunes son paréntesis sin cerrar o un operador
+      lógico (AND, OR, NOT) sin operandos. El mensaje de error del analizador es: "{{ bookmark_list.query_error_message }}".
+    </p>
+  {% else %}
+    <p class="empty-title h5">Aún no tienes marcadores</p>
+    <p class="empty-subtitle">
+      Puedes comenzar agregando <a href="{% url 'linkding:bookmarks.new' %}">marcadores</a>,
+      <a href="{% url 'linkding:settings.general' %}">importando</a> tus marcadores existentes o configurando la
+      <a href="{% url 'linkding:settings.integrations' %}">extensión del navegador</a> o el <a href="{% url 'linkding:settings.integrations' %}">bookmarklet</a>.
+    </p>
+  {% endif %}
+</div>

@@ -1,0 +1,387 @@
+{% extends "shared/layout.html" %}
+{% load shared %}
+{% block head %}
+  {% with page_title="Ajustes - Linkoteca" %}{{ block.super }}{% endwith %}
+{% endblock %}
+{% block content %}
+  <main class="settings-page" aria-labelledby="main-heading">
+    <h1 id="main-heading">Ajustes</h1>
+    {# Profile section #}
+    {% if success_message %}<div class="toast toast-success mb-4">{{ success_message }}</div>{% endif %}
+    {% if error_message %}<div class="toast toast-error mb-4">{{ error_message }}</div>{% endif %}
+    <section aria-labelledby="profile-heading">
+      <h2 id="profile-heading">Perfil</h2>
+      <p>
+        <a href="{% url 'change_password' %}">Cambiar contraseña</a>
+      </p>
+      <form action="{% url 'linkding:settings.update' %}"
+            method="post"
+            novalidate
+            data-turbo="false">
+        {% csrf_token %}
+        <div class="form-group">
+          {% formlabel form.theme "Tema" %}
+          {% formfield form.theme has_help=True class="width-25 width-sm-100" %}
+          {% formhelp form.theme %}
+            Indica si se usa un tema claro u oscuro, o si se ajusta automáticamente el tema según los ajustes de tu sistema.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formlabel form.bookmark_date_display "Formato de fecha de los marcadores" %}
+          {% formfield form.bookmark_date_display has_help=True class="width-25 width-sm-100" %}
+          {% formhelp form.bookmark_date_display %}
+            Indica si se muestran las fechas de los marcadores como relativas (cuánto tiempo ha pasado), o como fechas absolutas. Alternativamente, la fecha puede ocultarse.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formlabel form.bookmark_description_display "Descripción de los marcadores" %}
+          {% formfield form.bookmark_description_display has_help=True class="width-25 width-sm-100" %}
+          {% formhelp form.bookmark_description_display %}
+            Indica si se muestran las descripciones y etiquetas de los marcadores en la misma línea, o en bloques separados.
+          {% endformhelp %}
+        </div>
+        <div class="form-group {% if request.user_profile.bookmark_description_display == 'inline' %}d-hide{% endif %}">
+          {% formlabel form.bookmark_description_max_lines "Máximo de líneas de la descripción de los marcadores" %}
+          {% formfield form.bookmark_description_max_lines has_help=True class="width-25 width-sm-100" %}
+          {% formhelp form.bookmark_description_max_lines %}
+            Limita el número de líneas que se muestran para la descripción del marcador.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.display_url label="Mostrar URL del marcador" has_help=True %}
+          {% formhelp form.display_url %}
+            Cuando está habilitado, este ajuste muestra la URL del marcador debajo del título.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.permanent_notes label="Mostrar notas permanentemente" has_help=True %}
+          {% formhelp form.permanent_notes %}
+            Indica si se muestran las notas de los marcadores permanentemente, sin tener que alternarlas individualmente.
+            Alternativamente, se puede usar el atajo de teclado <code>e</code> para mostrar temporalmente todas las notas.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          <span class="form-label">Acciones de los marcadores</span>
+          {% formfield form.display_view_bookmark_action label="Ver" %}
+          {% formfield form.display_edit_bookmark_action label="Editar" %}
+          {% formfield form.display_archive_bookmark_action label="Archivar" %}
+          {% formfield form.display_remove_bookmark_action label="Eliminar" %}
+          <div class="form-input-hint">Qué acciones se muestran para cada marcador.</div>
+        </div>
+        <div class="form-group">
+          {% formlabel form.bookmark_link_target "Abrir marcadores en" %}
+          {% formfield form.bookmark_link_target has_help=True class="width-25 width-sm-100" %}
+          {% formhelp form.bookmark_link_target %}
+            Indica si se abren los marcadores en una nueva página o en la misma página.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formlabel form.items_per_page "Elementos por página" %}
+          {% formfield form.items_per_page has_help=True class="width-25 width-sm-100" min="10" %}
+          {{ form.items_per_page.errors }}
+          {% formhelp form.items_per_page %}
+            El número de marcadores a mostrar por página.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.sticky_pagination label="Paginación fija" has_help=True %}
+          {% formhelp form.sticky_pagination %}
+            Cuando está habilitado, los controles de paginación se fijan en la parte inferior de la pantalla, por lo que siempre están visibles sin tener que desplazarse hasta el final de la página primero.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.collapse_side_panel label="Colapsar panel lateral" has_help=True %}
+          {% formhelp form.collapse_side_panel %}
+            Cuando está habilitado, el panel lateral de etiquetas se colapsa por defecto para dar más espacio a la lista de marcadores.
+            En su lugar, las etiquetas se muestran en un panel desplegable.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.hide_bundles label="Ocultar paquetes" has_help=True %}
+          {% formhelp form.hide_bundles %}
+            Permite ocultar los paquetes en el panel lateral si no tienes intención de usarlos.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formlabel form.tag_search "Búsqueda de etiquetas" %}
+          {% formfield form.tag_search has_help=True class="width-25 width-sm-100" %}
+          {% formhelp form.tag_search %}
+            En modo estricto, las etiquetas deben tener el prefijo del carácter de hash (#).
+            En modo laxo, las etiquetas también se pueden buscar sin el carácter de hash.
+            Ten en cuenta que las etiquetas sin el carácter de hash son indistinguibles de los términos de búsqueda, lo que significa que el resultado de la búsqueda también incluirá marcadores donde un término de búsqueda coincide de otra manera.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.legacy_search label="Habilitar búsqueda heredada" has_help=True %}
+          {% formhelp form.legacy_search %}
+            Desde la versión 1.44.0, Linkoteca tiene un nuevo motor de búsqueda que soporta expresiones lógicas (and, or, not).
+            Si tienes algún problema con la nueva búsqueda, puedes habilitar esta opción para cambiar temporalmente de vuelta a la búsqueda antigua.
+            Por favor, reporta cualquier problema que encuentres con la nueva búsqueda en <a href="https://github.com/sissbruecker/linkding/issues"
+                                                                             target="_blank">GitHub</a> para que se pueda resolver.
+            Esta opción se eliminará en una versión futura.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formlabel form.tag_grouping "Agrupación de etiquetas" %}
+          {% formfield form.tag_grouping has_help=True class="width-25 width-sm-100" %}
+          {% formhelp form.tag_grouping %}
+            En modo alfabético, las etiquetas se agrupan por la primera letra.
+            Si está deshabilitado, las etiquetas no se agruparán.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          <details {% if form.auto_tagging_rules.value %}open{% endif %}>
+            <summary>
+              <span class="form-label d-inline-block">Etiquetado automático</span>
+            </summary>
+            <label for="{{ form.auto_tagging_rules.id_for_label }}"
+                   class="text-assistive">Etiquetado automático</label>
+            <div>{% formfield form.auto_tagging_rules has_help=True class="monospace" rows="6" %}</div>
+          </details>
+          {% formhelp form.auto_tagging_rules %}
+            Agrega automáticamente etiquetas a los marcadores según reglas predefinidas.
+            Cada línea es una regla que mapea una URL a una o más etiquetas. Por ejemplo:
+            <pre>youtube.com video
+reddit.com/r/Music music reddit</pre>
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.enable_favicons label="Habilitar favicons" has_help=True %}
+          {% formhelp form.enable_favicons %}
+            Carga automáticamente los favicons de los sitios web marcados y los muestra junto a cada marcador.
+            Habilitar esta función descarga automáticamente todos los favicons faltantes.
+            Por defecto, esta función usa un <b>servicio de Google</b> para descargar favicons.
+            Si no quieres usar este servicio, consulta la
+            <a href="https://linkding.link/options/#ld_favicon_provider"
+               target="_blank">documentación de opciones</a> sobre cómo configurar un proveedor de favicons personalizado.
+            Los iconos se descargan en segundo plano, y puede tardar en aparecer.
+          {% endformhelp %}
+          {% if request.user_profile.enable_favicons and enable_refresh_favicons %}
+            <button class="btn mt-2" name="refresh_favicons">Actualizar favicons</button>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          {% formfield form.enable_preview_images label="Habilitar imágenes de vista previa" has_help=True %}
+          {% formhelp form.enable_preview_images %}
+            Carga automáticamente las imágenes de vista previa de los sitios web marcados y las muestra junto a cada marcador.
+            Habilitar esta función descarga automáticamente todas las imágenes de vista previa faltantes.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formlabel form.web_archive_integration "Integración con Internet Archive" %}
+          {% formfield form.web_archive_integration has_help=True class="width-25 width-sm-100" %}
+          {% formhelp form.web_archive_integration %}
+            Habilitar esta función creará automáticamente instantáneas de los sitios web marcados en la
+            <a href="https://web.archive.org/" target="_blank" rel="noopener">Wayback Machine de Internet Archive</a>.
+            Esto permite conservar, y acceder más tarde al sitio web tal como estaba en el momento en que se marcó, en
+            caso de que se desconecte o su contenido se modifique.
+            Por favor, considera donar a <a href="https://archive.org/donate"
+                                               target="_blank"
+                                               rel="noopener">Internet Archive</a> si usas esta función.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.enable_sharing label="Habilitar compartir marcadores" has_help=True %}
+          {% formhelp form.enable_sharing %}
+            Permite compartir marcadores con otros usuarios, y ver marcadores compartidos.
+            Deshabilitar esta función oculta todos los marcadores compartidos previamente de otros usuarios.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.enable_public_sharing label="Habilitar compartir marcadores públicamente" has_help=True %}
+          {% formhelp form.enable_public_sharing %}
+            Hace que los marcadores compartidos sean accesibles públicamente, sin requerir inicio de sesión.
+            Eso significa que cualquier persona con un enlace a esta instancia puede ver los marcadores compartidos a través de la <a href="{% url 'linkding:bookmarks.shared' %}">página de marcadores compartidos</a>.
+          {% endformhelp %}
+        </div>
+        {% if has_snapshot_support %}
+          <div class="form-group">
+            {% formfield form.enable_automatic_html_snapshots label="Crear instantáneas HTML automáticamente" has_help=True %}
+            {% formhelp form.enable_automatic_html_snapshots %}
+            Crea automáticamente instantáneas HTML al agregar marcadores. Alternativamente, cuando está deshabilitado, las instantáneas se pueden crear manualmente en la vista de detalles de un marcador.
+            {% endformhelp %}
+            <button class="btn mt-2" name="create_missing_html_snapshots">Crear instantáneas HTML faltantes</button>
+          </div>
+        {% endif %}
+        <div class="form-group">
+          {% formfield form.default_mark_unread label="Crear marcadores como no leídos por defecto" has_help=True %}
+          {% formhelp form.default_mark_unread %}
+            Establece el estado predeterminado para la opción "Marcar como no leído" al crear un nuevo marcador.
+            Establecer esta opción hará que todos los nuevos marcadores sean predeterminadamente no leídos.
+            Esto se puede anular al crear cada nuevo marcador.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          {% formfield form.default_mark_shared label="Crear marcadores como compartidos por defecto" has_help=True %}
+          {% formhelp form.default_mark_shared %}
+            Establece el estado predeterminado para la opción "Compartir" al crear un nuevo marcador.
+            Establecer esta opción hará que todos los nuevos marcadores sean predeterminadamente compartidos.
+            Esto se puede anular al crear cada nuevo marcador.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          <details {% if form.custom_css.value %}open{% endif %}>
+            <summary>
+              <span class="form-label d-inline-block">CSS personalizado</span>
+            </summary>
+            <label for="{{ form.custom_css.id_for_label }}" class="text-assistive">CSS personalizado</label>
+            <div>{% formfield form.custom_css has_help=True class="monospace" rows="6" %}</div>
+          </details>
+          {% formhelp form.custom_css %}
+            Permite agregar CSS personalizado a la página.
+          {% endformhelp %}
+        </div>
+        <div class="form-group">
+          <input type="submit"
+                 name="update_profile"
+                 value="Guardar"
+                 class="btn btn-primary btn-wide mt-2">
+        </div>
+      </form>
+    </section>
+    {# Global settings section #}
+    {% if global_settings_form %}
+      <section aria-labelledby="global-settings-heading">
+        <h2 id="global-settings-heading">Ajustes globales</h2>
+        <form action="{% url 'linkding:settings.update' %}"
+              method="post"
+              novalidate
+              data-turbo="false">
+          {% csrf_token %}
+          <div class="form-group">
+            {% formlabel global_settings_form.landing_page "Página de inicio" %}
+            {% formfield global_settings_form.landing_page has_help=True class="width-25 width-sm-100" %}
+            {% formhelp global_settings_form.landing_page %}
+              La página a la que se redirigen los usuarios no autenticados al acceder a la URL raíz.
+            {% endformhelp %}
+          </div>
+          <div class="form-group">
+            {% formlabel global_settings_form.guest_profile_user "Perfil de usuario invitado" %}
+            {% formfield global_settings_form.guest_profile_user has_help=True class="width-25 width-sm-100" %}
+            {% formhelp global_settings_form.guest_profile_user %}
+              El perfil de usuario a usar para los usuarios que no han iniciado sesión. Esto afectará cómo se muestran los marcadores compartidos públicamente en cuanto a tema, ajustes de la lista de marcadores, etc. Puedes usar tu propio perfil o crear un usuario dedicado para este propósito. Por defecto, se usa un perfil estándar con ajustes fijos.
+            {% endformhelp %}
+          </div>
+          <div class="form-group">
+            {% formfield global_settings_form.enable_link_prefetch label="Habilitar prefetching de enlaces al pasar el cursor" has_help=True %}
+            {% formhelp global_settings_form.enable_link_prefetch %}
+              Precarga los enlaces internos al pasar el cursor sobre ellos. Esto puede mejorar el rendimiento percibido al navegar en la aplicación, pero también aumenta la carga en el servidor y el uso de ancho de banda.
+            {% endformhelp %}
+          </div>
+          <div class="form-group">
+            <input type="submit"
+                   name="update_global_settings"
+                   value="Guardar"
+                   class="btn btn-primary btn-wide mt-2">
+          </div>
+        </form>
+      </section>
+    {% endif %}
+    {# Import section #}
+    <section aria-labelledby="import-heading">
+      <h2 id="import-heading">Importar</h2>
+      <p>
+        Importa marcadores y etiquetas en el formato HTML de Netscape. Esto ejecutará una sincronización en la que se agregan nuevos marcadores y se actualizan los existentes.
+      </p>
+      <form method="post"
+            enctype="multipart/form-data"
+            action="{% url 'linkding:settings.import' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="import_map_private_flag" class="form-checkbox">
+            <input type="checkbox"
+                   id="import_map_private_flag"
+                   name="map_private_flag"
+                   aria-describedby="import_map_private_flag_help">
+            <i class="form-icon"></i> Importar marcadores públicos como compartidos
+          </label>
+          <div id="import_map_private_flag_help" class="form-input-hint">
+            Cuando se importan marcadores desde un servicio que admite marcar los marcadores como públicos o privados (usando el
+            atributo <code>PRIVATE</code>), habilitar esta opción importará todos los marcadores que estén marcados como no
+            privados como marcadores compartidos.
+            De lo contrario, todos los marcadores se importarán como privados.
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="input-group width-75 width-md-100">
+            <input class="form-input" type="file" name="import_file">
+            <input type="submit" class="input-group-btn btn btn-primary" value="Cargar">
+          </div>
+        </div>
+      </form>
+    </section>
+    {# Export section #}
+    <section aria-labelledby="export-heading">
+      <h2 id="export-heading">Exportar</h2>
+      <p>Exporta todos los marcadores en el formato HTML de Netscape.</p>
+      <a class="btn btn-primary"
+         target="_blank"
+         href="{% url 'linkding:settings.export' %}">Descargar (.html)</a>
+      {% if export_error %}
+        <div class="has-error">
+          <p class="form-input-hint">{{ export_error }}</p>
+        </div>
+      {% endif %}
+    </section>
+    {# About section #}
+    <section class="about" aria-labelledby="about-heading">
+      <h2 id="about-heading">Acerca de</h2>
+      <table class="table">
+        <tbody>
+          <tr>
+            <td>Versión</td>
+            <td>{{ version_info }}</td>
+          </tr>
+          <tr>
+            <td style="vertical-align: top">Enlaces</td>
+            <td>
+              <div class="d-flex flex-column gap-2">
+                <a href="https://github.com/sissbruecker/linkding/" target="_blank">GitHub</a>
+                <a href="https://linkding.link/" target="_blank">Documentación</a>
+                <a href="https://github.com/sissbruecker/linkding/blob/master/CHANGELOG.md"
+                   target="_blank">Changelog</a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+  <script>
+    (function init() {
+      const enableSharing = document.getElementById("{{ form.enable_sharing.id_for_label }}");
+      const enablePublicSharing = document.getElementById("{{ form.enable_public_sharing.id_for_label }}");
+      const defaultMarkShared = document.getElementById("{{ form.default_mark_shared.id_for_label }}");
+      const bookmarkDescriptionDisplay = document.getElementById("{{ form.bookmark_description_display.id_for_label }}");
+      const bookmarkDescriptionMaxLines = document.getElementById("{{ form.bookmark_description_max_lines.id_for_label }}");
+
+      // Automatically disable public bookmark sharing and default shared option if bookmark sharing is disabled
+      function updateSharingOptions() {
+        if (enableSharing.checked) {
+          enablePublicSharing.disabled = false;
+          defaultMarkShared.disabled = false;
+        } else {
+          enablePublicSharing.disabled = true;
+          enablePublicSharing.checked = false;
+          defaultMarkShared.disabled = true;
+          defaultMarkShared.checked = false;
+        }
+      }
+
+      updateSharingOptions();
+      enableSharing.addEventListener("change", updateSharingOptions);
+
+      // Automatically hide the bookmark description max lines input if the description display is set to inline
+      function updateBookmarkDescriptionMaxLines() {
+        if (bookmarkDescriptionDisplay.value === "inline") {
+          bookmarkDescriptionMaxLines.closest(".form-group").classList.add("d-hide");
+        } else {
+          bookmarkDescriptionMaxLines.closest(".form-group").classList.remove("d-hide");
+        }
+      }
+
+      updateBookmarkDescriptionMaxLines();
+      bookmarkDescriptionDisplay.addEventListener("change", updateBookmarkDescriptionMaxLines);
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% load shared %}
+<div class="form-group">
+  {% formlabel form.name "Nombre" %}
+  {% formfield form.name has_help=True autofocus=True %}
+  {% formhelp form.name %}
+    Los nombres de las etiquetas no distinguen mayúsculas/minúsculas y no pueden contener espacios (los espacios se reemplazarán con guiones).
+  {% endformhelp %}
+  {{ form.name.errors }}
+</div>

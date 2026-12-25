@@ -1,0 +1,25 @@
+.auth-page {
+  margin: 0 auto;
+  max-width: 350px;
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: var(--unit-6);
+  line-height: 1.2;
+}
+
+.auth-logo {
+  height: 72px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: var(--unit-2);
+}
+
+.auth-name {
+  font-size: 1.5rem;
+  font-weight: 600;
+}

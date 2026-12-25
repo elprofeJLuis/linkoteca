@@ -1,0 +1,235 @@
+{% extends "shared/layout.html" %}
+{% block head %}
+  {% with page_title="Integraciones - Linkoteca" %}{{ block.super }}{% endwith %}
+{% endblock %}
+{% block content %}
+  <main class="settings-page" aria-labelledby="main-heading">
+    <h1 id="main-heading">Integraciones</h1>
+    <section aria-labelledby="browser-extension-heading">
+      <h2 id="browser-extension-heading">Extensión del navegador</h2>
+      <p>
+        La extensión del navegador te permite agregar rápidamente nuevos marcadores sin salir de la página en la que estás. La extensión está disponible en las tiendas oficiales de extensiones para:
+      </p>
+      <ul>
+        <li>
+          <a href="https://addons.mozilla.org/firefox/addon/linkding-extension/"
+             target="_blank">Firefox</a>
+        </li>
+        <li>
+          <a href="https://chrome.google.com/webstore/detail/linkding-extension/beakmhbijpdhipnjhnclmhgjlddhidpe"
+             target="_blank">Chrome</a>
+        </li>
+      </ul>
+      <p>
+        La extensión es <a href="https://github.com/sissbruecker/linkding-extension"
+                            target="_blank">código abierto</a>
+        también, lo que permite construirla y cargarla manualmente en cualquier navegador que soporte extensiones de Chrome.
+      </p>
+      <h2>Bookmarklet</h2>
+      <p>
+        El bookmarklet es una alternativa, entre navegadores, que permite agregar rápidamente nuevos marcadores sin abrir primero la aplicación Linkoteca. Así funciona:
+      </p>
+      <ul>
+        <li>
+          Elige tu método preferido para detectar títulos y descripciones de sitios web a continuación (<a href="https://linkding.link/troubleshooting/#automatically-detected-title-and-description-are-incorrect"
+                                                                                               target="_blank">Ayuda</a>)
+        </li>
+        <li>Arrastra el bookmarklet a continuación en la barra de marcadores o en la barra de herramientas de tu navegador</li>
+        <li>Abre el sitio web que quieres marcar</li>
+        <li>Haz clic en el bookmarklet en la barra de herramientas de tu navegador</li>
+        <li>Linkoteca se abre en una nueva ventana o pestaña y te permite agregar un marcador para el sitio</li>
+        <li>Después de guardar el marcador, la ventana de Linkoteca se cierra, y regresas a tu sitio web</li>
+      </ul>
+      <div class="form-group radio-group"
+           role="radiogroup"
+           aria-labelledby="detection-method-label">
+        <p id="detection-method-label">Elige tu bookmarklet preferido:</p>
+        <label for="detection-method-server" class="form-radio">
+          <input id="detection-method-server"
+                 type="radio"
+                 name="bookmarklet-type"
+                 value="server"
+                 checked>
+          <i class="form-icon"></i>
+          Detect título y descripción en el servidor
+        </label>
+        <label for="detection-method-client" class="form-radio">
+          <input id="detection-method-client"
+                 type="radio"
+                 name="bookmarklet-type"
+                 value="client">
+          <i class="form-icon"></i>
+          Detect título y descripción en el navegador
+        </label>
+      </div>
+      <div class="bookmarklet-container">
+        <a id="bookmarklet-server"
+           href="javascript: {% include 'settings/bookmarklet.js' %}"
+           data-turbo="false"
+           class="btn btn-primary">📎 Añadir marcador</a>
+        <a id="bookmarklet-client"
+           href="javascript: {% include 'settings/bookmarklet_clientside.js' %}"
+           data-turbo="false"
+           class="btn btn-primary"
+           style="display: none">📎 Añadir marcador</a>
+      </div>
+      <script>
+        (function init() {
+          // Bookmarklet type toggle
+          const radioButtons = document.querySelectorAll('input[name="bookmarklet-type"]');
+          const serverBookmarklet = document.getElementById('bookmarklet-server');
+          const clientBookmarklet = document.getElementById('bookmarklet-client');
+
+          function toggleBookmarklet() {
+            const selectedValue = document.querySelector('input[name="bookmarklet-type"]:checked').value;
+            if (selectedValue === 'server') {
+              serverBookmarklet.style.display = 'inline-block';
+              clientBookmarklet.style.display = 'none';
+            } else {
+              serverBookmarklet.style.display = 'none';
+              clientBookmarklet.style.display = 'inline-block';
+            }
+          }
+
+          toggleBookmarklet();
+          radioButtons.forEach(function(radio) {
+            radio.addEventListener('change', toggleBookmarklet);
+          });
+        })();
+      </script>
+    </section>
+    <turbo-frame id="api-section">
+    <section aria-labelledby="rest-api-heading">
+      <h2 id="rest-api-heading">REST API</h2>
+      {% if api_success_message %}<div class="toast toast-success mb-2">{{ api_success_message }}</div>{% endif %}
+      {% if api_token_name and api_token_key %}
+        <div class="mt-4 mb-6">
+          <p class="mb-2">
+            <strong>Copia este token ahora, solo se mostrará una vez:</strong>
+          </p>
+          <label class="text-assistive" for="new-token-key">Clave del token nuevo</label>
+          <div class="input-group">
+            <input class="form-input"
+                   value="{{ api_token_key }}"
+                   readonly
+                   id="new-token-key">
+            <button id="copy-new-token-key" class="btn input-group-btn" type="button">Copiar</button>
+          </div>
+        </div>
+      {% endif %}
+      <p>
+        Los tokens de API se pueden usar para autenticar aplicaciones de terceros contra la API REST. <strong>Por favor,
+        trata los tokens como lo harías con cualquier otra credencial.</strong> Cualquier parte con acceso a un token puede acceder y gestionar todos
+        tus marcadores.
+      </p>
+      {% if api_tokens %}
+        <form method="post"
+              action="{% url 'linkding:settings.integrations.delete_api_token' %}"
+              data-turbo-frame="api-section">
+          <table class="table crud-table mb-6">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Creado</th>
+                <th class="actions">
+                  <span class="text-assistive">Acciones</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for token in api_tokens %}
+                <tr>
+                  <td>{{ token.name }}</td>
+                  <td>{{ token.created|date:"M d, Y H:i" }}</td>
+                  <td class="actions">
+                    {% csrf_token %}
+                    <button data-confirm
+                            name="token_id"
+                            value="{{ token.id }}"
+                            type="submit"
+                            class="btn btn-link">Eliminar</button>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </form>
+      {% endif %}
+      <a class="btn"
+         href="{% url 'linkding:settings.integrations.create_api_token' %}"
+         data-turbo-frame="api-modal">Crear token de API</a>
+    </section>
+    <turbo-frame id="api-modal"></turbo-frame>
+    <script>
+      (function init() {
+        // Copy new token key to clipboard
+        const copyButton = document.getElementById('copy-new-token-key');
+        if (copyButton) {
+          copyButton.addEventListener('click', () => {
+            const tokenInput = document.getElementById('new-token-key');
+            const tokenValue = tokenInput.value;
+            navigator.clipboard.writeText(tokenValue).then(() => {
+              copyButton.textContent = '¡Copiado!';
+              setTimeout(() => {
+                copyButton.textContent = 'Copiar';
+              }, 2000);
+            }, (err) => {
+              console.error('No se pudo copiar el texto: ', err);
+            });
+          });
+        }
+      })();
+    </script>
+    </turbo-frame>
+    <section aria-labelledby="rss-feeds-heading">
+      <h2 id="rss-feeds-heading">Feeds RSS</h2>
+      <p>Las siguientes URLs proporcionan feeds RSS para tus marcadores:</p>
+      <ul style="list-style-position: outside;">
+        <li>
+          <a target="_blank" href="{{ all_feed_url }}">Todos los marcadores</a>
+        </li>
+        <li>
+          <a target="_blank" href="{{ unread_feed_url }}">Marcadores no leídos</a>
+        </li>
+        <li>
+          <a target="_blank" href="{{ shared_feed_url }}">Marcadores compartidos</a>
+        </li>
+        <li>
+          <a target="_blank" href="{{ public_shared_feed_url }}">Marcadores compartidos públicos</a>
+          <br>
+          <span class="text-small text-secondary">El feed compartido público no contiene un token de autenticación y se puede compartir con otras personas. Solo muestra marcadores compartidos de usuarios que hayan habilitado explícitamente el uso público.</span>
+        </li>
+      </ul>
+      <p>Las URLs de los feeds admiten los siguientes parámetros de URL:</p>
+      <ul style="list-style-position: outside;">
+        <li>
+          Un parámetro <code>limit</code> para especificar el máximo número de marcadores a incluir en el feed. Por
+          defecto, solo se incluyen los últimos 100 marcadores coincidentes.
+        </li>
+        <li>
+          Un parámetro <code>q</code> de URL para especificar una consulta de búsqueda. Puedes obtener un ejemplo
+          haciendo una búsqueda en la vista de marcadores y luego copiando el parámetro de la URL.
+        </li>
+        <li>
+          Un parámetro <code>unread</code> para filtrar por marcadores no leídos o leídos. Usa <code>yes</code> para
+          marcadores no leídos y <code>no</code> para marcadores leídos.
+        </li>
+        <li>
+          Un parámetro <code>shared</code> para filtrar por marcadores compartidos o no compartidos. Usa <code>yes</code> para
+          marcadores compartidos y <code>no</code> para los no compartidos.
+        </li>
+        <li>
+          Un parámetro <code>user</code> para filtrar marcadores por nombre de usuario. Solo se aplica a los feeds de marcadores compartidos.
+        </li>
+      </ul>
+      <p>
+        <strong>Ten en cuenta que estas URLs incluyen un token de autenticación que debe tratarse como cualquier otra
+        credencial.</strong>
+        Cualquier parte con acceso a estas URLs puede leer todos tus marcadores.
+        Si crees que una URL se vio comprometida, puedes eliminar el token del feed de tu usuario en el <a target="_blank"
+                                                                                                      href="{% url 'admin:bookmarks_feedtoken_changelist' %}">panel de administración</a>.
+        Después de eliminar el token del feed, se generarán nuevas URLs al recargar esta página de ajustes.
+      </p>
+    </section>
+  </main>
+{% endblock %}

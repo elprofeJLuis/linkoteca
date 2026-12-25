@@ -1,0 +1,118 @@
+{% load shared static %}
+{% htmlmin %}
+{# Basic menu list #}
+<div class="hide-md">
+  <a href="{% url 'linkding:bookmarks.new' %}"
+     class="btn btn-primary mr-2">Añadir marcador</a>
+  <ld-dropdown class="dropdown">
+    <button class="btn btn-link dropdown-toggle" tabindex="0">Marcadores</button>
+    <ul class="menu" role="list" tabindex="-1">
+      <li class="menu-item">
+        <a href="{% url 'linkding:bookmarks.index' %}" class="menu-link">Activos</a>
+      </li>
+      <li class="menu-item">
+        <a href="{% url 'linkding:bookmarks.archived' %}" class="menu-link">Archivados</a>
+      </li>
+      {% if request.user_profile.enable_sharing %}
+        <li class="menu-item">
+          <a href="{% url 'linkding:bookmarks.shared' %}" class="menu-link">Compartidos</a>
+        </li>
+      {% endif %}
+      <li class="menu-item">
+        <a href="{% url 'linkding:bookmarks.index' %}?unread=yes"
+           class="menu-link">No leídos</a>
+      </li>
+      <li class="menu-item">
+        <a href="{% url 'linkding:bookmarks.index' %}?q=!untagged"
+           class="menu-link">Sin etiquetas</a>
+      </li>
+    </ul>
+  </ld-dropdown>
+  <ld-dropdown class="dropdown">
+    <button class="btn btn-link dropdown-toggle" tabindex="0">Ajustes</button>
+    <ul class="menu" role="list" tabindex="-1">
+      <li class="menu-item">
+        <a href="{% url 'linkding:settings.general' %}" class="menu-link">General</a>
+      </li>
+      <li class="menu-item">
+        <a href="{% url 'linkding:settings.integrations' %}" class="menu-link">Integraciones</a>
+      </li>
+      {% if request.user.is_superuser %}
+        <li class="menu-item">
+          <a href="{% url 'admin:index' %}" class="menu-link" data-turbo="false">Administración</a>
+        </li>
+      {% endif %}
+    </ul>
+  </ld-dropdown>
+  <form class="d-inline"
+        action="{% url 'logout' %}"
+        method="post"
+        data-turbo="false">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-link">Cerrar sesión</button>
+  </form>
+</div>
+{# Menu drop-down for smaller devices #}
+<div class="show-md">
+  <a href="{% url 'linkding:bookmarks.new' %}"
+     aria-label="Añadir marcador"
+     class="btn btn-primary">
+    <svg width="24" height="24">
+      <use href="{% static 'icons.svg' %}?v={{ app_version }}#plus"></use>
+    </svg>
+  </a>
+  <ld-dropdown class="dropdown dropdown-right">
+    <button class="btn btn-link dropdown-toggle"
+            aria-label="Menú de navegación"
+            tabindex="0">
+      <svg width="24" height="24">
+        <use href="{% static 'icons.svg' %}?v={{ app_version }}#menu"></use>
+      </svg>
+    </button>
+    <!-- menu component -->
+    <ul class="menu" role="list" tabindex="-1">
+      <li class="menu-item">
+        <a href="{% url 'linkding:bookmarks.index' %}" class="menu-link">Marcadores</a>
+      </li>
+      <li class="menu-item">
+        <a href="{% url 'linkding:bookmarks.archived' %}" class="menu-link">Marcadores archivados</a>
+      </li>
+      {% if request.user_profile.enable_sharing %}
+        <li class="menu-item">
+          <a href="{% url 'linkding:bookmarks.shared' %}" class="menu-link">Marcadores compartidos</a>
+        </li>
+      {% endif %}
+      <li class="menu-item">
+        <a href="{% url 'linkding:bookmarks.index' %}?unread=yes"
+           class="menu-link">No leídos</a>
+      </li>
+      <li class="menu-item">
+        <a href="{% url 'linkding:bookmarks.index' %}?q=!untagged"
+           class="menu-link">Sin etiquetas</a>
+      </li>
+      <div class="divider"></div>
+      <li class="menu-item">
+        <a href="{% url 'linkding:settings.general' %}" class="menu-link">Ajustes</a>
+      </li>
+      <li class="menu-item">
+        <a href="{% url 'linkding:settings.integrations' %}" class="menu-link">Integraciones</a>
+      </li>
+      {% if request.user.is_superuser %}
+        <li class="menu-item">
+          <a href="{% url 'admin:index' %}" class="menu-link" data-turbo="false">Administración</a>
+        </li>
+      {% endif %}
+      <div class="divider"></div>
+      <li class="menu-item">
+        <form class="d-inline"
+              action="{% url 'logout' %}"
+              method="post"
+              data-turbo="false">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link menu-link">Cerrar sesión</button>
+        </form>
+      </li>
+    </ul>
+  </ld-dropdown>
+</div>
+{% endhtmlmin %}

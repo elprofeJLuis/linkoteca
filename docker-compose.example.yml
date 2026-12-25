@@ -1,0 +1,18 @@
+services:
+  linkding:
+    container_name: linkding
+    build:
+      context: ./src
+      dockerfile: docker/default.Dockerfile
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./data:/etc/linkding/data
+    env_file:
+      - .env
+    environment:
+      - LD_SUPERUSER_NAME=${LD_SUPERUSER_NAME}
+      - LD_SUPERUSER_PASSWORD=${LD_SUPERUSER_PASSWORD}
+      - LD_DISABLE_REGISTRATION=${LD_DISABLE_REGISTRATION}
+      - LD_CSRF_TRUSTED_ORIGINS=${LD_CSRF_TRUSTED_ORIGINS}
+    restart: unless-stopped

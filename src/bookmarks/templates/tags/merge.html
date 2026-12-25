@@ -1,0 +1,51 @@
+{% load shared %}
+<turbo-frame id="tag-modal">
+<form method="post"
+      action="{% url 'linkding:tags.merge' %}"
+      data-turbo-frame="_top"
+      novalidate>
+  {% csrf_token %}
+  <ld-modal class="modal active"
+            data-close-url="{% url 'linkding:tags.index' %}"
+            data-turbo-frame="tag-modal">
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-container" role="dialog" aria-modal="true">
+      {% include "shared/modal_header.html" with title="Fusionar etiquetas" %}
+      <div class="modal-body">
+        <details class="mb-4">
+          <summary>
+            <span class="text-bold mb-1">Cómo fusionar etiquetas</span>
+          </summary>
+          <ol>
+            <li>Ingresa el nombre de la etiqueta que quieres conservar</li>
+            <li>Ingresa los nombres de las etiquetas a fusionar en la etiqueta objetivo</li>
+            <li>La etiqueta objetivo se agrega a todos los marcadores que tengan alguna de las etiquetas de fusión</li>
+            <li>Las etiquetas fusionadas se eliminan</li>
+          </ol>
+        </details>
+        <div class="form-group">
+          {% formlabel form.target_tag "Etiqueta objetivo" %}
+          {% formfield form.target_tag has_help=True %}
+          {% formhelp form.target_tag %}
+            Ingresa el nombre de la etiqueta que quieres conservar. Las etiquetas ingresadas a continuación se fusionarán en esta.
+          {% endformhelp %}
+          {{ form.target_tag.errors }}
+        </div>
+        <div class="form-group">
+          {% formlabel form.merge_tags "Etiquetas a fusionar" %}
+          {% formfield form.merge_tags has_help=True %}
+          {% formhelp form.merge_tags %}
+            Ingresa los nombres de las etiquetas a fusionar en la etiqueta objetivo, separados por espacios.
+            Estas etiquetas se eliminarán después de la fusión.
+          {% endformhelp %}
+          {{ form.merge_tags.errors }}
+        </div>
+      </div>
+      <div class="modal-footer d-flex justify-between">
+        <button type="button" class="btn btn-wide" data-close-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary btn-wide">Fusionar etiquetas</button>
+      </div>
+    </div>
+  </ld-modal>
+</form>
+</turbo-frame>
